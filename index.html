@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NX RIYAD EXE - PANEL</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #000;
+            color: #00ff00;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 350px;
+            background: rgba(10, 10, 10, 0.95);
+            border: 2px solid #00ff00;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 0 20px #00ff00;
+            text-align: center;
+        }
+
+        h1 { font-size: 22px; text-shadow: 0 0 10px #00ff00; margin-bottom: 20px; }
+
+        /* লগইন ফর্ম */
+        .login-form input {
+            width: 100%; padding: 12px; margin-bottom: 15px;
+            background: transparent; border: 1px solid #00ff00;
+            border-radius: 5px; color: #fff; text-align: center;
+        }
+
+        .btn {
+            width: 100%; padding: 12px; background: #00ff00;
+            color: #000; border: none; border-radius: 5px;
+            font-weight: bold; cursor: pointer; text-transform: uppercase;
+        }
+
+        /* মড মেনু ডিজাইন (লগইন এর পর যা দেখা যাবে) */
+        .mod-menu { display: none; text-align: left; }
+        .feature-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px; border-bottom: 1px solid #111;
+        }
+        
+        /* সুইচ এনিমেশন */
+        .switch { position: relative; display: inline-block; width: 40px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333; transition: .4s; border-radius: 20px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 14px; width: 14px;
+            left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #00ff00; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .status-text { color: yellow; font-size: 12px; margin-top: 10px; display: block; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>NX RIYAD EXE PANEL</h1>
+
+        <div id="login-area" class="login-form">
+            <input type="text" id="uName" placeholder="ENTER NAME">
+            <input type="text" id="uDevice" placeholder="DEVICE MODEL">
+            <button class="btn" onclick="login()">CONNECT SYSTEM</button>
+        </div>
+
+        <div id="main-menu" class="mod-menu">
+            <span class="status-text" id="serverMsg">SERVER: CONNECTED ✅</span>
+            <hr style="border: 0.5px solid #00ff00; margin: 15px 0;">
+            
+            <div class="feature-item">
+                <span>Aimbot 100%</span>
+                <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="feature-item">
+                <span>Auto Headshot</span>
+                <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="feature-item">
+                <span>Antenna Hack</span>
+                <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="feature-item">
+                <span>Speed Run (x5)</span>
+                <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="feature-item">
+                <span>Wall Hack</span>
+                <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+            </div>
+
+            <button class="btn" style="margin-top: 20px; background: red; color: white;" onclick="location.reload()">LOGOUT</button>
+        </div>
+
+        <div style="font-size: 10px; margin-top: 15px; opacity: 0.5;">NX RIYAD EXE • ENCRYPTED</div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBAxr_3lzpW7FIroHesoKuAiWIDUznPQ-c",
+            authDomain: "reyad-root-x.firebaseapp.com",
+            databaseURL: "https://reyad-root-x-default-rtdb.firebaseio.com",
+            projectId: "reyad-root-x",
+            storageBucket: "reyad-root-x.firebasestorage.app",
+            messagingSenderId: "240349812616",
+            appId: "1:240349812616:web:496102a4b25c12f66c8c3d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // অ্যাডমিন কমান্ড চেক করা (এটি মড মেনুর উপরে দেখাবে)
+        onValue(ref(db, 'ServerCommand'), (snap) => {
+            const cmd = snap.val();
+            if(cmd) document.getElementById('serverMsg').innerText = "ADMIN: " + cmd;
+        });
+
+        window.login = function() {
+            const name = document.getElementById('uName').value;
+            const device = document.getElementById('uDevice').value;
+            if(name && device) {
+                // Firebase-এ ডাটা পাঠানো
+                push(ref(db, 'ActiveUsers'), { name, device, time: new Date().toLocaleString() });
+                
+                // লগইন পেজ লুকিয়ে মেনু দেখানো
+                document.getElementById('login-area').style.display = 'none';
+                document.getElementById('main-menu').style.display = 'block';
+            } else {
+                alert("Please enter your details!");
+            }
+        }
+    </script>
+</body>
+</html>
